@@ -1,0 +1,15 @@
+name: اقتراح للنسخة المعدلة
+description: اقتراح لتحسين ترتيب المنصات أو تجربة هذه النسخة
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: ما المشكلة التي تريد حلها؟
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: ما السلوك المقترح؟
+    validations:
+      required: true

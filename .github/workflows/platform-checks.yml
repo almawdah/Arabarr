@@ -1,0 +1,45 @@
+name: Platform checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Check platform state, release metadata and startup
+        run: |
+          set -euo pipefail
+          node --test scripts/import-order-tests.mjs scripts/fork-upgrade-tests.mjs scripts/release-package-tests.mjs
+          python3 scripts/check-package.py
+          python3 deploy/docker/test_entrypoint.py
+
+  docker-check:
+    if: github.event_name == 'workflow_dispatch'
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Validate Compose and run a disposable local build
+        run: |
+          set -euo pipefail
+          docker compose --env-file deploy/.env.example -f deploy/compose.yaml -f deploy/compose.secret.yaml -f deploy/compose.local.yaml config --quiet
+          docker build --platform linux/amd64 -t arabarr:validation .
+          python3 deploy/docker/smoke.py arabarr:validation

@@ -1,0 +1,28 @@
+name: مشكلة في ترتيب المنصات
+description: بلاغ يتعلق بتعديلات Arabarr
+body:
+  - type: markdown
+    attributes:
+      value: احذف المفاتيح وكلمات المرور والبيانات الشخصية من السجلات. هذا البلاغ يخص النسخة المعدلة.
+  - type: input
+    id: version
+    attributes:
+      label: رقم الإصدار وصورة Docker
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: ترتيب الحلقات
+      options: [TVDB, Shahid, Noor Play, Prime Video, HilalPlay, STARZPLAY, Other]
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: خطوات إعادة المشكلة والسلوك المتوقع والفعلي
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: تفاصيل وسجل منزوع الأسرار
+      description: يمكن إرفاق رابط العمل العام ومعرف TVDB؛ لا ترفق معلومات الحساب أو ملفات التشغيل.

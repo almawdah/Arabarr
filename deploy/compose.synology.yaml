@@ -1,0 +1,57 @@
+# Self-contained Compose project: Docker mounts the verified NFSv4 share.
+name: arabarr
+services:
+  sonarr:
+    image: ${SONARR_IMAGE:?Set SONARR_IMAGE to a versioned image tag or digest}
+    platform: linux/amd64
+    user: "${SONARR_UID:-1000}:${SONARR_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 45s
+    ports:
+      - "${SONARR_BIND_IP:-127.0.0.1}:${SONARR_PORT:-18991}:8989"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      SONARR__SERVER__BINDADDRESS: "*"
+      SONARR__SERVER__PORT: "8989"
+      SONARR__UPDATE__MECHANISM: Docker
+      SONARR__UPDATE__AUTOMATICALLY: "false"
+      SONARR__AUTH__METHOD: Forms
+      SONARR__AUTH__REQUIRED: Enabled
+      SONARR__AUTH__INITIALUSERNAME: ${SONARR_INITIAL_USERNAME:-sonarr}
+      SONARR__AUTH__INITIALPASSWORD_FILE: /run/secrets/sonarr_initial_password
+    volumes:
+      - type: bind
+        source: ${SONARR_CONFIG_PATH:?Set SONARR_CONFIG_PATH to an existing local config directory}
+        target: /config
+        bind:
+          create_host_path: false
+      - type: volume
+        source: nas-data
+        target: /data
+        volume:
+          nocopy: true
+    secrets:
+      - sonarr_initial_password
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=512m,mode=1777
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+volumes:
+  nas-data:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=${NAS_HOST:?Set NAS_HOST to the NAS address},nfsvers=4,rw,hard,timeo=600,retrans=2"
+      device: ":${NAS_EXPORT:?Set NAS_EXPORT to the verified NFSv4 export path}"
+secrets:
+  sonarr_initial_password:
+    file: ${SONARR_INITIAL_PASSWORD_FILE:?Set SONARR_INITIAL_PASSWORD_FILE to a readable password file}

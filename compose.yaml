@@ -1,0 +1,50 @@
+# Docker Compose / Arabarr deployment. Use a separate .env file for local settings.
+name: arabarr
+services:
+  sonarr:
+    image: ${SONARR_IMAGE:-ghcr.io/almawdah/arabarr:latest}
+    platform: linux/amd64
+    user: "${SONARR_UID:-1000}:${SONARR_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 45s
+    ports:
+      - "${SONARR_BIND_IP:-127.0.0.1}:${SONARR_PORT:-18991}:8989"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      SONARR__SERVER__BINDADDRESS: "*"
+      SONARR__SERVER__PORT: "8989"
+      SONARR__UPDATE__MECHANISM: Docker
+      SONARR__UPDATE__AUTOMATICALLY: "false"
+      SONARR__AUTH__METHOD: Forms
+      SONARR__AUTH__REQUIRED: Enabled
+      SONARR__AUTH__INITIALUSERNAME: sonarr
+      SONARR__AUTH__INITIALPASSWORD_FILE: /run/secrets/sonarr_initial_password
+    secrets:
+      - sonarr_initial_password
+    volumes:
+      - type: bind
+        source: ${SONARR_CONFIG_PATH:-./config}
+        target: /config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SONARR_DATA_PATH:-./data}
+        target: /data
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=512m,mode=1777
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+secrets:
+  sonarr_initial_password:
+    file: ./initial-password

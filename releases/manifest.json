@@ -1,0 +1,129 @@
+{
+  "version": "0.1.0-preview.9",
+  "assemblyVersion": "5.0.0.9",
+  "branch": "platform-preview",
+  "upstreamCommit": "c018578e4b79ee048575c02d7a8aa2b929e4b837",
+  "upstreamVersion": "5.0.0-develop",
+  "updates": [
+    {
+      "version": "5.0.0.9",
+      "branch": "platform-preview",
+      "releaseDate": "2026-12-12T00:00:00Z",
+      "changes": {
+        "new": [
+          "Provide a standalone source build with Arabic and English setup guides and authenticated local access by default."
+        ],
+        "fixed": [
+          "Update Microsoft.Bcl.Cryptography and the ASP.NET Core runtime to 10.0.16 for GHSA-jhxf-6qff-p2jg."
+        ]
+      }
+    },
+    {
+      "version": "5.0.0.8",
+      "branch": "platform-preview",
+      "releaseDate": "2026-11-23T16:25:59Z",
+      "changes": {
+        "new": [],
+        "fixed": [
+          "Include TVDB alternate-title results in scheduled episode and season searches so Sonarr can compare all matching editions before selecting a release."
+        ]
+      }
+    },
+    {
+      "version": "5.0.0.7",
+      "branch": "platform-preview",
+      "releaseDate": "2026-11-23T15:35:19Z",
+      "changes": {
+        "new": [],
+        "fixed": [
+          "Include TVDB alternate-title results when a user starts an automatic search so Sonarr can compare the quality and Custom Format scores of all matching editions."
+        ]
+      }
+    },
+    {
+      "version": "5.0.0.6",
+      "branch": "platform-preview",
+      "releaseDate": "2026-11-23T14:16:39Z",
+      "changes": {
+        "new": [],
+        "fixed": [
+          "Show releases listed under TVDB alternate titles in interactive searches even when the usual title returns results. This lets users compare different editions of the same episode."
+        ]
+      }
+    },
+    {
+      "version": "5.0.0.5",
+      "branch": "platform-preview",
+      "releaseDate": "2026-11-23T13:13:38Z",
+      "changes": {
+        "new": [
+          "Save TVDB alternate titles automatically when adding or refreshing a series.",
+          "Try alternate titles for Standard episode and season searches when a compatible indexer returns no results for the usual search."
+        ],
+        "fixed": [
+          "Recognize unambiguous TVDB alternate titles in releases and downloaded files, using the selected episode order and the existing import rules.",
+          "Display the entire fork release history in English."
+        ]
+      }
+    },
+    {
+      "version": "5.0.0.4",
+      "branch": "platform-preview",
+      "releaseDate": "2026-11-22T17:11:36.848578Z",
+      "changes": {
+        "new": [
+          "Added HilalPlay and STARZPLAY episode orders, with automatic series lookup and manual edition selection when needed.",
+          "Read seasons and all episode pages from the public catalogs, using the Bahrain catalog for STARZPLAY."
+        ],
+        "fixed": [
+          "Validate the HilalPlay or STARZPLAY catalog before saving an episode order change. The previous order is retained if the catalog cannot be fetched."
+        ]
+      }
+    },
+    {
+      "version": "5.0.0.3",
+      "branch": "platform-preview",
+      "releaseDate": "2026-11-05T21:02:14.804253Z",
+      "changes": {
+        "new": [
+          "Added a per-indexer Release Title Search option for Standard episodes and seasons using the name and numbering in release titles."
+        ],
+        "fixed": [
+          "Find platform releases that indexers miss when filtering by season and episode. Sonarr still handles matching, quality, monitoring, and downloads through its existing rules."
+        ]
+      }
+    },
+    {
+      "version": "5.0.0.2",
+      "branch": "platform-preview",
+      "releaseDate": "2026-11-05T15:08:02.143450Z",
+      "changes": {
+        "new": [
+          "Find Shahid series automatically using the original title and TVDB translations, with a choice when multiple editions match."
+        ],
+        "fixed": [
+          "Use the complete Shahid season catalog when a supplemental free-episodes list is also present. This fixes adding Uzak Şehir and other affected series.",
+          "Keep translations when multiple titles match the same platform ID. Select a result automatically only when discovery completes with a single clear match."
+        ]
+      }
+    },
+    {
+      "version": "5.0.0.1",
+      "branch": "platform-preview",
+      "releaseDate": "2026-11-05T00:00:00Z",
+      "changes": {
+        "new": [
+          "Choose Shahid, Noor Play, or Prime Video episode ordering per series. TVDB supplies the series metadata.",
+          "Find Noor Play and Prime Video series IDs automatically, with manual edition selection when the match is ambiguous.",
+          "Keep the last successful episode catalog and preserve episode identity, monitoring, and file links.",
+          "Run and update container releases through Docker Compose."
+        ],
+        "fixed": [
+          "Support single-season Prime Video series that have no season selector.",
+          "Show why adding a series failed in a persistent message.",
+          "Prevent late lookup results from overriding the selected edition or automatically choosing an ambiguous match."
+        ]
+      }
+    }
+  ]
+}
