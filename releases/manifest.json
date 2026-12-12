@@ -1,10 +1,23 @@
 {
-  "version": "0.1.0-preview.10",
-  "assemblyVersion": "5.0.0.10",
+  "version": "0.1.0-preview.11",
+  "assemblyVersion": "5.0.0.11",
   "branch": "platform-preview",
   "upstreamCommit": "c018578e4b79ee048575c02d7a8aa2b929e4b837",
   "upstreamVersion": "5.0.0-develop",
   "updates": [
+    {
+      "version": "5.0.0.11",
+      "branch": "platform-preview",
+      "releaseDate": "2026-12-12T17:46:00Z",
+      "changes": {
+        "new": [
+          "Use Sonarr v5 first-run sign-in. Fresh installations generate a password for the sonarr account and show it in the container logs."
+        ],
+        "fixed": [
+          "Remove the required password file and authentication overrides from the default Docker deployment. Existing accounts retain their credentials."
+        ]
+      }
+    },
     {
       "version": "5.0.0.10",
       "branch": "platform-preview",

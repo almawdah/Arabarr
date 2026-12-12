@@ -4,6 +4,16 @@ Release metadata lives in [releases/manifest.json](releases/manifest.json).
 The package builder generates in-app history and release notes from that manifest.
 These entries describe development milestones. Public builds may start at a later milestone.
 
+## 0.1.0-preview.11
+
+### New
+
+- Use Sonarr v5 first-run sign-in. Fresh installations generate a password for the sonarr account and show it in the container logs.
+
+### Fixed
+
+- Remove the required password file and authentication overrides from the default Docker deployment. Existing accounts retain their credentials.
+
 ## 0.1.0-preview.10
 
 ### New

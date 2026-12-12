@@ -51,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           docker compose -f compose.yaml config --quiet
-          docker compose --env-file deploy/.env.example -f deploy/compose.yaml -f deploy/compose.secret.yaml -f deploy/compose.local.yaml config --quiet
+          docker compose --env-file deploy/.env.example -f deploy/compose.yaml -f deploy/compose.local.yaml config --quiet
           version=$(jq -r .version releases/manifest.json)
           image="ghcr.io/almawdah/arabarr:$version-$ARCH"
           docker build --platform "linux/$ARCH" --build-arg SOURCE_REVISION="$GITHUB_SHA" -t "$image" .

@@ -6,7 +6,6 @@ import json
 import os
 from pathlib import Path
 import re
-import secrets
 import subprocess
 import tempfile
 import time
@@ -62,8 +61,8 @@ def wait_ready(name, base):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image")
-    parser.add_argument("--version", default="0.1.0-preview.10")
-    parser.add_argument("--assembly-version", default="5.0.0.10")
+    parser.add_argument("--version", default="0.1.0-preview.11")
+    parser.add_argument("--assembly-version", default="5.0.0.11")
     parser.add_argument("--branch", default="platform-preview")
     parser.add_argument("--url-base", default="")
     parser.add_argument("--architecture", choices=("amd64", "arm64"))
@@ -80,9 +79,6 @@ def main():
         library = data / "media" / "tv"
         config.mkdir()
         library.mkdir(parents=True)
-        password_file = root / "initial-password"
-        password_file.write_text(secrets.token_urlsafe(32), encoding="utf-8")
-        password_file.chmod(0o400)
         audio = data / "probe.wav"
         with wave.open(str(audio), "wb") as stream:
             stream.setparams((1, 2, 8000, 8000, "NONE", "not compressed"))
@@ -96,8 +92,6 @@ def main():
                 "--publish", "127.0.0.1::8989",
                 "--mount", f"type=bind,src={config},dst=/config",
                 "--mount", f"type=bind,src={data},dst=/data",
-                "--mount", f"type=bind,src={password_file},dst=/run/secrets/initial-password,readonly",
-                "--env", "SONARR__AUTH__INITIALPASSWORD_FILE=/run/secrets/initial-password",
                 "--env", f"SONARR__SERVER__URLBASE={args.url_base}",
                 args.image,
             )
@@ -114,8 +108,10 @@ def main():
                 print(f"PASS: {platform} image, runtime and native media libraries")
             # /ping can respond before the first user has been created.
             deadline = time.monotonic() + 90
-            while "with the configured password" not in docker("logs", name):
-                check(time.monotonic() < deadline, "initial user was not created with the supplied password")
+            # Read the generated credential in memory only. Never print startup logs in CI.
+            generated = re.compile(r"created 'sonarr' with the password: ([A-Za-z0-9]+)")
+            while not (match := generated.search(docker("logs", name))):
+                check(time.monotonic() < deadline, "native first-run credential missing from container logs")
                 time.sleep(1)
             api_key = ET.parse(config / "config.xml").findtext("ApiKey")
             check(bool(api_key), "native configuration did not persist an API key")
@@ -131,7 +127,7 @@ def main():
             with browser.open(base + "/", timeout=10) as landing:
                 check(urllib.parse.urlsplit(landing.url).path.endswith("/login"), "anonymous UI is not protected")
             credentials = urllib.parse.urlencode({
-                "username": "sonarr", "password": password_file.read_text().strip(),
+                "username": "sonarr", "password": match.group(1),
             }).encode()
             with browser.open(base + "/login", credentials, timeout=10) as signed_in:
                 check("/login" not in signed_in.url, "first login did not succeed")
@@ -168,6 +164,10 @@ def main():
             address = docker("port", name, "8989/tcp").splitlines()[0]
             base = "http://" + address + args.url_base.rstrip("/")
             wait_ready(name, base)
+            check(len(generated.findall(docker("logs", name))) == 1, "password regenerated on restart")
+            fresh_browser = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
+            with fresh_browser.open(base + "/login", credentials, timeout=10) as response:
+                check("/login" not in response.url, "original credentials failed after restart")
             folders = json.loads(request(base, "/api/v3/rootfolder", api_key))
             check(any(item["path"] == "/data/media/tv" for item in folders),
                   "native SQLite configuration did not survive restart")
@@ -181,7 +181,7 @@ def main():
             docker("stop", "--time", "45", name)
             exit_code = docker("inspect", "--format", "{{.State.ExitCode}}", name)
             check(exit_code in ("0", "143"), f"shutdown did not complete cleanly (exit {exit_code})")
-            print("PASS: non-root read-only runtime; health/UI; native release metadata/history; Unix disk + SQLite persistence; bundled ffprobe; local hardlinks; bounded shutdown")
+            print("PASS: non-root read-only runtime; health/UI; native login and restart; native release metadata/history; Unix disk + SQLite persistence; bundled ffprobe; local hardlinks; bounded shutdown")
         finally:
             subprocess.run(["docker", "rm", "--force", "--volumes", name],
                            capture_output=True, check=False)

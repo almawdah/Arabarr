@@ -5,6 +5,6 @@ services:
       context: ..
       dockerfile: Dockerfile
       args:
-        RELEASE_VERSION: ${RELEASE_VERSION:-0.1.0-preview.10}
+        RELEASE_VERSION: ${RELEASE_VERSION:-0.1.0-preview.11}
         SOURCE_REVISION: ${SOURCE_REVISION:-unknown}
     pull_policy: never

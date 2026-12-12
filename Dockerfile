@@ -9,7 +9,7 @@ COPY index.html tsconfig.json vite.config.ts ./
 RUN yarn build
 COPY releases/manifest.json ./releases/manifest.json
 COPY deploy/docker/prepare-release.mjs ./deploy/docker/prepare-release.mjs
-ARG RELEASE_VERSION=0.1.0-preview.10
+ARG RELEASE_VERSION=0.1.0-preview.11
 RUN node deploy/docker/prepare-release.mjs releases/manifest.json /out/package "$RELEASE_VERSION"
 
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.403@sha256:de4fe90a98845d75910b9769662465c84de1a934665c431279d1382b2bddc02b AS backend
@@ -48,7 +48,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl tzdata \
     && rm -rf /var/lib/apt/lists/* \
     && install -d -m 0755 -o 1000 -g 1000 /config /data
-ARG RELEASE_VERSION=0.1.0-preview.10
+ARG RELEASE_VERSION=0.1.0-preview.11
 ARG SOURCE_REVISION=unknown
 LABEL org.opencontainers.image.title="Arabarr" \
       org.opencontainers.image.description="Unofficial Sonarr v5 fork with per-series platform episode ordering" \
@@ -67,8 +67,6 @@ ENV SONARR__SERVER__BINDADDRESS=* \
     SONARR__SERVER__PORT=8989 \
     SONARR__UPDATE__MECHANISM=Docker \
     SONARR__UPDATE__AUTOMATICALLY=false \
-    SONARR__AUTH__METHOD=Forms \
-    SONARR__AUTH__REQUIRED=Enabled \
     DOTNET_EnableDiagnostics=0
 USER 1000:1000
 EXPOSE 8989

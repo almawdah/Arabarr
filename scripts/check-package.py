@@ -26,6 +26,10 @@ for name in ['compose.yaml', 'deploy/compose.yaml', 'deploy/compose.synology.yam
     if re.search(r'^\s*platform\s*:', (root / name).read_text(), re.M):
         raise SystemExit(f'Compose must select the host architecture automatically in {name}')
 
+for name in ['Dockerfile', 'compose.yaml', 'deploy/compose.yaml', 'deploy/compose.synology.yaml', 'deploy/compose.local.yaml']:
+    if re.search(r'SONARR__AUTH__|sonarr_initial_password|initial-password', (root / name).read_text(), re.I):
+        raise SystemExit(f'Default deployment must use native Sonarr authentication in {name}')
+
 for name in ['Dockerfile', 'deploy/compose.local.yaml', 'deploy/.env.example',
              'deploy/docker/smoke.py', 'CONTRIBUTING.md', 'CHANGELOG.md']:
     if version not in (root / name).read_text():
