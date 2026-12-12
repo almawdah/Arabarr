@@ -1,10 +1,23 @@
 {
-  "version": "0.1.0-preview.9",
-  "assemblyVersion": "5.0.0.9",
+  "version": "0.1.0-preview.10",
+  "assemblyVersion": "5.0.0.10",
   "branch": "platform-preview",
   "upstreamCommit": "c018578e4b79ee048575c02d7a8aa2b929e4b837",
   "upstreamVersion": "5.0.0-develop",
   "updates": [
+    {
+      "version": "5.0.0.10",
+      "branch": "platform-preview",
+      "releaseDate": "2026-12-12T17:30:00Z",
+      "changes": {
+        "new": [
+          "Add native Linux ARM64 images alongside AMD64 under the same Docker tags."
+        ],
+        "fixed": [
+          "Let Docker Compose select the image for the host architecture, including on ARM64 NAS devices."
+        ]
+      }
+    },
     {
       "version": "5.0.0.9",
       "branch": "platform-preview",

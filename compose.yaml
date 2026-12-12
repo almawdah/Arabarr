@@ -3,7 +3,6 @@ name: arabarr
 services:
   sonarr:
     image: ${SONARR_IMAGE:-ghcr.io/almawdah/arabarr:latest}
-    platform: linux/amd64
     user: "${SONARR_UID:-1000}:${SONARR_GID:-1000}"
     init: true
     restart: unless-stopped

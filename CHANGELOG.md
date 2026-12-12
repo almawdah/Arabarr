@@ -4,6 +4,16 @@ Release metadata lives in [releases/manifest.json](releases/manifest.json).
 The package builder generates in-app history and release notes from that manifest.
 These entries describe development milestones. Public builds may start at a later milestone.
 
+## 0.1.0-preview.10
+
+### New
+
+- Add native Linux ARM64 images alongside AMD64 under the same Docker tags.
+
+### Fixed
+
+- Let Docker Compose select the image for the host architecture, including on ARM64 NAS devices.
+
 ## 0.1.0-preview.9
 
 ### New

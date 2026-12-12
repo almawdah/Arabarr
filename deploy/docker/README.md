@@ -1,11 +1,13 @@
 # Docker Compose · تثبيت Arabarr
 
-**Linux AMD64 · Docker Engine + Compose v2 or later · Bash · OpenSSL**  
+**Linux (AMD64 / ARM64) · Docker Engine + Compose v2 or later · Bash · OpenSSL**
 [العربية](../../README.md) · [English overview](../../docs/english.md)
 
 ### تشغيل الصورة الجاهزة · Quick start
 
-الصورة تدعم Linux AMD64. شغّل الأوامر بحساب عادي يقدر يستخدم Docker. تحتاج Compose وBash وcurl وOpenSSL. إذا عندك نسخة سابقة، انتقل مباشرة إلى خطوات التحديث.
+يختار Docker تلقائيًا نسخة AMD64 لأجهزة Intel وAMD ذات 64 بت، أو ARM64 لأجهزة مثل Raspberry Pi بنظام 64 بت وبعض أجهزة NAS. شغّل الأوامر بحساب عادي يقدر يستخدم Docker. تحتاج Compose وBash وcurl وOpenSSL. إذا عندك نسخة سابقة، انتقل مباشرة إلى خطوات التحديث.
+
+Docker selects the Linux AMD64 or ARM64 image automatically. Both use the same tag.
 
 Run this once from a directory where you want a **new** Arabarr installation. This command stops if the target already exists. The container starts on loopback only. No sign-in to GitHub or local build is needed.
 
@@ -30,7 +32,11 @@ On first start wait for the log entry containing `with the configured password`.
 
 #### تحديث الصورة الجاهزة · Update
 
-من داخل مجلد `arabarr` خذ نسخة احتياطية من الإعدادات والوسائط قبل التحديث. لا تعيد إنشاء كلمة المرور. لتثبيت نسخة محددة أضف `SONARR_IMAGE=ghcr.io/almawdah/arabarr:0.1.0-preview.9` إلى ملف `.env`. الوضع الافتراضي يستخدم `latest`.
+من داخل مجلد `arabarr` خذ نسخة احتياطية من الإعدادات والوسائط قبل التحديث. لا تعيد إنشاء كلمة المرور. لتثبيت نسخة محددة أضف `SONARR_IMAGE=ghcr.io/almawdah/arabarr:0.1.0-preview.10` إلى ملف `.env`. الوضع الافتراضي يستخدم `latest`.
+
+إذا كان ملف `compose.yaml` القديم يحتوي على `platform: linux/amd64`، احذف هذا السطر من خدمة سونار حتى يختار Docker النسخة المناسبة تلقائيًا. احتفظ ببقية إعداداتك ومساراتك.
+
+If upgrading an older Compose file, remove `platform: linux/amd64` from the `sonarr` service to enable automatic selection. Keep your existing mounts and settings.
 
 Back up your data first. Run these commands from your existing installation folder. The `latest` tag tracks the newest published image when you pull. To pin a specific release set `SONARR_IMAGE` in `.env`.
 

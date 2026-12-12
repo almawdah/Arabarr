@@ -22,6 +22,10 @@ for name in names:
     ):
         raise SystemExit(f'Possible runtime data: {name}')
 
+for name in ['compose.yaml', 'deploy/compose.yaml', 'deploy/compose.synology.yaml']:
+    if re.search(r'^\s*platform\s*:', (root / name).read_text(), re.M):
+        raise SystemExit(f'Compose must select the host architecture automatically in {name}')
+
 for name in ['Dockerfile', 'deploy/compose.local.yaml', 'deploy/.env.example',
              'deploy/docker/smoke.py', 'CONTRIBUTING.md', 'CHANGELOG.md']:
     if version not in (root / name).read_text():

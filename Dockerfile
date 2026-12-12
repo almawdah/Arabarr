@@ -1,7 +1,5 @@
 # syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
-# The initial image supports the Ubuntu amd64 host; it is not an ARM NAS image.
-FROM node:24.19.0-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df AS frontend
-ARG RELEASE_VERSION=0.1.0-preview.9
+FROM --platform=$BUILDPLATFORM node:24.19.0-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df AS frontend
 WORKDIR /src
 COPY package.json yarn.lock .yarnrc ./
 RUN --mount=type=cache,target=/usr/local/share/.cache/yarn yarn install --frozen-lockfile --non-interactive
@@ -11,9 +9,10 @@ COPY index.html tsconfig.json vite.config.ts ./
 RUN yarn build
 COPY releases/manifest.json ./releases/manifest.json
 COPY deploy/docker/prepare-release.mjs ./deploy/docker/prepare-release.mjs
+ARG RELEASE_VERSION=0.1.0-preview.10
 RUN node deploy/docker/prepare-release.mjs releases/manifest.json /out/package "$RELEASE_VERSION"
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.403@sha256:de4fe90a98845d75910b9769662465c84de1a934665c431279d1382b2bddc02b AS backend
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.403@sha256:de4fe90a98845d75910b9769662465c84de1a934665c431279d1382b2bddc02b AS backend
 WORKDIR /src
 COPY global.json ./
 COPY src/ ./src/
@@ -21,14 +20,20 @@ COPY Logo/ ./Logo/
 COPY --from=frontend /out/package/assembly-version /tmp/assembly-version
 # Upstream's legacy ThreadAbortException handler calls obsolete Thread.ResetAbort.
 # Keep that compiler warning visible without weakening the other warning checks.
+ARG TARGETARCH
 RUN --mount=type=cache,target=/root/.nuget/packages \
-    dotnet publish src/NzbDrone.Console/Sonarr.Console.csproj \
-      --configuration Release --framework net10.0 --runtime linux-x64 --self-contained false \
-      -p:RuntimeIdentifiers=linux-x64 -p:RunAnalyzers=false -p:WarningsNotAsErrors=SYSLIB0006 -p:SolutionDir=/src/src/ \
+    case "$TARGETARCH" in \
+      amd64) rid=linux-x64 ;; \
+      arm64) rid=linux-arm64 ;; \
+      *) echo "Unsupported Docker architecture $TARGETARCH" >&2; exit 1 ;; \
+    esac \
+    && dotnet publish src/NzbDrone.Console/Sonarr.Console.csproj \
+      --configuration Release --framework net10.0 --runtime "$rid" --self-contained false \
+      -p:RuntimeIdentifiers="$rid" -p:RunAnalyzers=false -p:WarningsNotAsErrors=SYSLIB0006 -p:SolutionDir=/src/src/ \
       -p:AssemblyVersion="$(cat /tmp/assembly-version)" -o /out/console \
     && dotnet publish src/NzbDrone.Mono/Sonarr.Mono.csproj \
-      --configuration Release --framework net10.0 --runtime linux-x64 --self-contained false \
-      -p:RuntimeIdentifiers=linux-x64 -p:RunAnalyzers=false -p:WarningsNotAsErrors=SYSLIB0006 -p:SolutionDir=/src/src/ \
+      --configuration Release --framework net10.0 --runtime "$rid" --self-contained false \
+      -p:RuntimeIdentifiers="$rid" -p:RunAnalyzers=false -p:WarningsNotAsErrors=SYSLIB0006 -p:SolutionDir=/src/src/ \
       -p:AssemblyVersion="$(cat /tmp/assembly-version)" -o /out/mono \
     && mkdir -p /out/app/bin \
     && cp -a /out/console/. /out/app/bin/ \
@@ -39,17 +44,18 @@ RUN --mount=type=cache,target=/root/.nuget/packages \
     && test -f /out/app/bin/libMono.Unix.so
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS runtime
-ARG RELEASE_VERSION=0.1.0-preview.9
-ARG SOURCE_REVISION=unknown
-LABEL org.opencontainers.image.title="Arabarr" \
-      org.opencontainers.image.description="Unofficial Sonarr v5 fork with per-series platform episode ordering" \
-      org.opencontainers.image.version="$RELEASE_VERSION" \
-      org.opencontainers.image.revision="$SOURCE_REVISION" \
-      org.opencontainers.image.licenses="GPL-3.0-or-later"
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl tzdata \
     && rm -rf /var/lib/apt/lists/* \
     && install -d -m 0755 -o 1000 -g 1000 /config /data
+ARG RELEASE_VERSION=0.1.0-preview.10
+ARG SOURCE_REVISION=unknown
+LABEL org.opencontainers.image.title="Arabarr" \
+      org.opencontainers.image.description="Unofficial Sonarr v5 fork with per-series platform episode ordering" \
+      org.opencontainers.image.source="https://github.com/almawdah/Arabarr" \
+      org.opencontainers.image.version="$RELEASE_VERSION" \
+      org.opencontainers.image.revision="$SOURCE_REVISION" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later"
 WORKDIR /opt/sonarr/bin
 COPY --from=backend /out/app/ /opt/sonarr/
 COPY --from=frontend /src/_output/UI/ /opt/sonarr/bin/UI/

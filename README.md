@@ -23,7 +23,7 @@
 
 ## التثبيت والإعداد
 
-1. اتبع [دليل Docker Compose](deploy/docker/README.md) لتشغيل الصورة `ghcr.io/almawdah/arabarr:latest` على Linux AMD64.
+1. اتبع [دليل Docker Compose](deploy/docker/README.md) لتشغيل الصورة `ghcr.io/almawdah/arabarr:latest` على لينكس. يختار Docker تلقائيًا النسخة المناسبة لجهازك (AMD64 أو ARM64).
 2. أضف مصادر البحث وبرنامج التحميل. إذا كنت تستخدم نسخة أخرى من Sonarr، خصّص لكل نسخة فئة تحميل مستقلة.
 3. أضف مسلسلًا واختر ترتيب الحلقات، ثم استخدم **Interactive Search** للتحقق من ترقيم حلقة واحدة قبل مراقبة الموسم كاملًا.
 

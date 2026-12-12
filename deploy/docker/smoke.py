@@ -62,13 +62,16 @@ def wait_ready(name, base):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image")
-    parser.add_argument("--version", default="0.1.0-preview.9")
-    parser.add_argument("--assembly-version", default="5.0.0.9")
+    parser.add_argument("--version", default="0.1.0-preview.10")
+    parser.add_argument("--assembly-version", default="5.0.0.10")
     parser.add_argument("--branch", default="platform-preview")
     parser.add_argument("--url-base", default="")
+    parser.add_argument("--architecture", choices=("amd64", "arm64"))
     args = parser.parse_args()
     check(os.getuid() != 0, "run this smoke test as the normal host user to exercise non-root operation")
-    docker("image", "inspect", args.image)
+    platform = docker("image", "inspect", "--format", "{{.Os}}/{{.Architecture}}", args.image)
+    if args.architecture:
+        check(platform == f"linux/{args.architecture}", f"unexpected image platform {platform}")
     name = "sonarr-packaging-smoke-" + uuid.uuid4().hex[:12]
     with tempfile.TemporaryDirectory(prefix="sonarr-packaging-smoke-") as temp:
         root = Path(temp)
@@ -101,6 +104,14 @@ def main():
             address = docker("port", name, "8989/tcp").splitlines()[0]
             base = "http://" + address + args.url_base.rstrip("/")
             wait_ready(name, base)
+            if args.architecture:
+                machine, elf_id = {"amd64": ("x86_64", "62"), "arm64": ("aarch64", "183")}[args.architecture]
+                check(docker("exec", name, "uname", "-m") == machine, "unexpected runtime architecture")
+                # ELF e_machine is a two-byte field at offset 18 on both Linux targets.
+                for binary in ("ffprobe", "libMono.Unix.so"):
+                    actual = docker("exec", name, "od", "-An", "-tu2", "-j18", "-N2", "/opt/sonarr/bin/" + binary)
+                    check(actual == elf_id, f"{binary} does not match {platform}")
+                print(f"PASS: {platform} image, runtime and native media libraries")
             # /ping can respond before the first user has been created.
             deadline = time.monotonic() + 90
             while "with the configured password" not in docker("logs", name):

@@ -2,7 +2,7 @@
 
 [العربية](../README.md) · [Installation](../deploy/docker/README.md) · [Changes](../CHANGELOG.md)
 
-The [latest release](https://github.com/almawdah/Arabarr/releases/latest) includes a ready-to-run Compose file for `ghcr.io/almawdah/arabarr:latest` on Linux AMD64.
+The [latest release](https://github.com/almawdah/Arabarr/releases/latest) includes a ready-to-run Compose file for `ghcr.io/almawdah/arabarr:latest` on Linux. Docker automatically selects the AMD64 or ARM64 image for your host.
 
 Arabarr is an independent Sonarr v5 fork that lets you choose the episode order for each series based on the streaming edition you use. A 30-episode season may be split into 90 shorter episodes. Pick the catalogue matching your files in **Episode Order** when adding the series. Each episode can then be monitored, searched and imported separately.
 
