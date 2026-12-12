@@ -38,7 +38,7 @@ try {
   mkdirSync(path.join(output, 'bin'), { recursive: true });
   const metadata = [
     `PackageVersion=${version}`, 'PackageAuthor=Arabarr',
-    'PackageGlobalMessage=Experimental platform-ordering fork. Install updates using Docker Compose.',
+    'PackageGlobalMessage=Arabarr updates are installed through Docker Compose.',
     'UpdateMethod=Docker', 'UpdateMethodMessage=Build the reviewed source or pull its matching image and recreate the service with Docker Compose.',
     `Branch=${branch}`, `ReleaseVersion=${version}`, '',
   ].join('\n');
