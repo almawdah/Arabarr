@@ -34,7 +34,7 @@ for name in ['Dockerfile', 'deploy/compose.local.yaml', 'deploy/.env.example',
              'deploy/docker/smoke.py', 'CONTRIBUTING.md', 'CHANGELOG.md']:
     if version not in (root / name).read_text():
         raise SystemExit(f'Check version in {name}')
-for name in ['README.md', 'UPSTREAM.md', 'SECURITY.md', 'CHANGELOG.md', 'CONTRIBUTING.md',
+for name in ['AGENTS.md', 'README.md', 'UPSTREAM.md', 'SECURITY.md', 'CHANGELOG.md', 'CONTRIBUTING.md',
              'deploy/docker/README.md', 'docs/english.md', 'docs/platform-ordering.md', 'docs/indexer-search.md']:
     path = root / name
     for link in re.findall(r'\]\(([^)]+)\)', path.read_text()):
